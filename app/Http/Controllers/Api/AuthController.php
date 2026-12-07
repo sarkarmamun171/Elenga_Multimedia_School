@@ -47,19 +47,32 @@ class AuthController extends Controller
         ], 401);
     }
        $token = $user->createToken('auth_token')->plainTextToken;
-            return response()->json([
+                return response()->json([
             'message' => 'Login successful',
             'token' => $token,
-            'user' => $user,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ],
         ], 200);
     }
 
 
     //Profile and Logout Section
-    public function profile(Request $request){
+    public function profile(Request $request)
+    {
+        $user = $request->user();
+
         return response()->json([
-            'user'=>$request->user()
-        ],200);
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ]
+        ], 200);
     }
 
     public function logout(Request $request){
