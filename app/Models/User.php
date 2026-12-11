@@ -19,11 +19,13 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $fillable = [
+   #
+ protected $fillable = [
         'name',
         'email',
         'password',
         'role',
+        'is_active',
     ];
     /**
      * The attributes that should be hidden for serialization.
@@ -40,11 +42,12 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
+ protected function casts(): array
+{
+    return [
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
+        'is_active' => 'boolean',
+    ];
+}
 }
