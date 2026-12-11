@@ -1,25 +1,50 @@
 <?php
 
-
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\StudentController;
+use App\Http\Controllers\Api\SuperAdmin\UserController;
 
 // Public Routes
-Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// Protected Routes
+// Authenticated Routes
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/user', [AuthController::class, 'profile']);
-
     Route::post('/logout', [AuthController::class, 'logout']);
 
-});
+    // ===== Super Admin =====
+    Route::middleware('role:super_admin')->prefix('super-admin')->group(function () {
 
-//Students Routes
-Route::post('/students', [StudentController::class, 'store']);
-Route::get('/students', [StudentController::class, 'index']);
-Route::put('/students/{id}', [StudentController::class, 'update']);
-Route::delete('/students/{id}', [StudentController::class, 'destroy']);
+        Route::get('/dashboard', function () {
+            return response()->json(['message' => 'Super Admin Dashboard']);
+        });
+
+        // User Management
+        Route::get('/users', [UserController::class, 'index']);
+        Route::post('/users', [UserController::class, 'store']);
+        Route::put('/users/{user}', [UserController::class, 'update']);
+        Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus']);
+    });
+
+    // ===== Admin (Super Admin-ও ঢুকতে পারবে) =====
+    Route::middleware('role:admin,super_admin')->prefix('admin')->group(function () {
+        Route::get('/dashboard', function () {
+            return response()->json(['message' => 'Admin Dashboard']);
+        });
+    });
+
+    // ===== Staff =====
+    Route::middleware('role:staff')->prefix('staff')->group(function () {
+        Route::get('/dashboard', function () {
+            return response()->json(['message' => 'Staff Dashboard']);
+        });
+    });
+
+    // ===== Student =====
+    Route::middleware('role:student')->prefix('student')->group(function () {
+        Route::get('/dashboard', function () {
+            return response()->json(['message' => 'Student Dashboard']);
+        });
+    });
+});
