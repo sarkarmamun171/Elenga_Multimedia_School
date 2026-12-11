@@ -41,11 +41,20 @@ class AuthController extends Controller
             'message' => 'Invalid email or password'
         ], 401);
     }
-       if (!Hash::check($request->password, $user->password)) {
+            if (!Hash::check($request->password, $user->password)) {
         return response()->json([
             'message' => 'Invalid email or password'
         ], 401);
     }
+
+       // ===== নতুন: বন্ধ account login করতে পারবে না =====
+       if (!$user->is_active) {
+        return response()->json([
+            'message' => 'আপনার account বন্ধ করা হয়েছে। Admin-এর সাথে যোগাযোগ করুন।'
+        ], 403);
+    }
+       // ====================================================
+
        $token = $user->createToken('auth_token')->plainTextToken;
                 return response()->json([
             'message' => 'Login successful',
