@@ -17,6 +17,16 @@ return Application::configure(basePath: dirname(__DIR__))
         'role' => CheckRole::class,
     ]);
     })
+    ->withMiddleware(function (Middleware $middleware): void {
+
+    $middleware->alias([
+        'role' => CheckRole::class,
+    ]);
+
+    // API request-এ কখনো redirect নয়, সবসময় JSON 401
+    $middleware->redirectGuestsTo(fn () => null);
+
+})
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
