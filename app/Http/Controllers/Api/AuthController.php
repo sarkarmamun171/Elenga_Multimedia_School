@@ -53,6 +53,10 @@ class AuthController extends Controller
             'message' => 'আপনার account বন্ধ করা হয়েছে। Admin-এর সাথে যোগাযোগ করুন।'
         ], 403);
     }
+    \App\Models\ActivityLog::create([
+    'user_id' => $user->id, 'action' => 'auth.login',
+    'description' => "{$user->name} login করেছে", 'icon' => '🔑',
+]);
        // ====================================================
 
        $token = $user->createToken('auth_token')->plainTextToken;

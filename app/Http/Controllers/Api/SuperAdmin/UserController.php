@@ -9,6 +9,7 @@ use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Models\ActivityLog;
 
 class UserController extends Controller
 {
@@ -60,6 +61,7 @@ class UserController extends Controller
             'role'      => $data['role'],
             'is_active' => true,
         ]);
+        ActivityLog::record('user.created', "নতুন {$user->role} account তৈরি: {$user->name}", '➕');
 
         return response()->json([
             'message' => 'নতুন User সফলভাবে তৈরি হয়েছে।',
@@ -88,6 +90,7 @@ class UserController extends Controller
         }
 
         $user->save();
+        ActivityLog::record('user.updated', "{$user->name}-এর তথ্য হালনাগাদ হয়েছে", '✏️');
 
         return response()->json([
             'message' => 'User-এর তথ্য হালনাগাদ হয়েছে।',
@@ -106,6 +109,11 @@ class UserController extends Controller
 
         $user->is_active = !$user->is_active;
         $user->save();
+        ActivityLog::record(
+    $user->is_active ? 'user.activated' : 'user.deactivated',
+    $user->is_active ? "{$user->name}-এর account চালু করা হয়েছে" : "{$user->name}-এর account বন্ধ করা হয়েছে",
+    $user->is_active ? '✅' : '🚫'
+);
 
         // বন্ধ হলে সব token মুছে সাথে সাথে logout
         if (!$user->is_active) {
