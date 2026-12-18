@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\SuperAdmin\UserController;
 use App\Http\Controllers\Api\SuperAdmin\DashboardController;
+use App\Http\Controllers\Api\SuperAdmin\SettingController;
+use App\Http\Controllers\Api\SchoolInfoController;
 
 // Public Routes
 Route::post('/login', [AuthController::class, 'login']);
@@ -13,6 +15,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/user', [AuthController::class, 'profile']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/school-info', [SchoolInfoController::class, 'show']);
 
     // ===== Super Admin =====
 Route::middleware('role:super_admin')->prefix('super-admin')->group(function () {
@@ -26,6 +29,13 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
     Route::post('/users', [UserController::class, 'store']);
     Route::put('/users/{user}', [UserController::class, 'update']);
     Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus']);
+
+    // Settings ও Session
+    Route::get('/settings', [SettingController::class, 'show']);
+    Route::put('/settings', [SettingController::class, 'update']);
+    Route::get('/sessions', [SettingController::class, 'sessions']);
+    Route::post('/sessions', [SettingController::class, 'storeSession']);
+    Route::patch('/sessions/{session}/set-current', [SettingController::class, 'setCurrent']);
 });
 
     // ===== Admin (Super Admin-ও ঢুকতে পারবে) =====
