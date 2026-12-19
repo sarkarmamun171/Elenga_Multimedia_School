@@ -6,6 +6,9 @@ use App\Http\Controllers\Api\SuperAdmin\UserController;
 use App\Http\Controllers\Api\SuperAdmin\DashboardController;
 use App\Http\Controllers\Api\SuperAdmin\SettingController;
 use App\Http\Controllers\Api\SchoolInfoController;
+use App\Http\Controllers\Api\Admin\SchoolClassController;
+use App\Http\Controllers\Api\Admin\SectionController;
+use App\Http\Controllers\Api\Admin\SubjectController;
 
 // Public Routes
 Route::post('/login', [AuthController::class, 'login']);
@@ -40,7 +43,21 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
 
     // ===== Admin (Super Admin-ও ঢুকতে পারবে) =====
     Route::middleware('role:admin,super_admin')->prefix('admin')->group(function () {
-        Route::get('/dashboard', function () {
+             Route::get('/dashboard', function () {
+            Route::get('/classes', [SchoolClassController::class, 'index']);
+            Route::post('/classes', [SchoolClassController::class, 'store']);
+            Route::put('/classes/{class}', [SchoolClassController::class, 'update']);
+            Route::delete('/classes/{class}', [SchoolClassController::class, 'destroy']);
+
+            Route::post('/sections', [SectionController::class, 'store']);
+            Route::put('/sections/{section}', [SectionController::class, 'update']);
+            Route::delete('/sections/{section}', [SectionController::class, 'destroy']);
+
+            Route::get('/subjects', [SubjectController::class, 'index']);
+            Route::post('/subjects', [SubjectController::class, 'store']);
+            Route::put('/subjects/{subject}', [SubjectController::class, 'update']);
+            Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy']);
+
             return response()->json(['message' => 'Admin Dashboard']);
         });
     });
