@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Models\AcademicSession;
 
 class DashboardController extends Controller
 {
@@ -35,6 +36,8 @@ class DashboardController extends Controller
                 'inactive' => User::where('is_active', false)->count(),
                 'by_role'  => $counts,
             ],
+            
+            'session'  => AcademicSession::where('is_current', true)->value('name'),
             'activity' => $recent,
         ]);
     }
