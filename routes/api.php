@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Admin\SectionController;
 use App\Http\Controllers\Api\Admin\SubjectController;
 use App\Http\Controllers\Api\Admin\StudentController;
 
+
 // Public Routes
 Route::post('/login', [AuthController::class, 'login']);
 
@@ -44,9 +45,11 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
 
     // ===== Admin (Super Admin-ও পারবে) =====
     Route::middleware('role:admin,super_admin')->prefix('admin')->group(function () {
-        Route::get('/dashboard', function () {
-            return response()->json(['message' => 'Admin Dashboard']);
-        });
+       
+        // Route::get('/dashboard', function () {
+        //     return response()->json(['message' => 'Admin Dashboard']);
+        // });
+        Route::get('/dashboard', [\App\Http\Controllers\Api\Student\DashboardController::class, 'index']);
 
         Route::get('/classes', [SchoolClassController::class, 'index']);
         Route::post('/classes', [SchoolClassController::class, 'store']);
