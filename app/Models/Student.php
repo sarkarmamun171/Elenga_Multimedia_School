@@ -2,19 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Student extends Model
 {
-  use HasFactory;
-
     protected $fillable = [
-        'name',
-        'email',
-        'phone',
-        'class_name',
-        'roll_number',
+        'user_id', 'school_class_id', 'section_id', 'academic_session_id',
+        'roll', 'guardian_name', 'guardian_phone',
+        'date_of_birth', 'gender', 'address', 'admission_date',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'date_of_birth'  => 'date:Y-m-d',
+            'admission_date' => 'date:Y-m-d',
+        ];
+    }
+
+    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function schoolClass(): BelongsTo { return $this->belongsTo(SchoolClass::class); }
+    public function section(): BelongsTo { return $this->belongsTo(Section::class); }
+    public function session(): BelongsTo { return $this->belongsTo(AcademicSession::class, 'academic_session_id'); }
 }

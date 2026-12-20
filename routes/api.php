@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\SchoolInfoController;
 use App\Http\Controllers\Api\Admin\SchoolClassController;
 use App\Http\Controllers\Api\Admin\SectionController;
 use App\Http\Controllers\Api\Admin\SubjectController;
+use App\Http\Controllers\Api\Admin\StudentController;
 
 // Public Routes
 Route::post('/login', [AuthController::class, 'login']);
@@ -41,25 +42,30 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
     Route::patch('/sessions/{session}/set-current', [SettingController::class, 'setCurrent']);
 });
 
-    // ===== Admin (Super Admin-ও ঢুকতে পারবে) =====
+    // ===== Admin (Super Admin-ও পারবে) =====
     Route::middleware('role:admin,super_admin')->prefix('admin')->group(function () {
-             Route::get('/dashboard', function () {
-            Route::get('/classes', [SchoolClassController::class, 'index']);
-            Route::post('/classes', [SchoolClassController::class, 'store']);
-            Route::put('/classes/{class}', [SchoolClassController::class, 'update']);
-            Route::delete('/classes/{class}', [SchoolClassController::class, 'destroy']);
-
-            Route::post('/sections', [SectionController::class, 'store']);
-            Route::put('/sections/{section}', [SectionController::class, 'update']);
-            Route::delete('/sections/{section}', [SectionController::class, 'destroy']);
-
-            Route::get('/subjects', [SubjectController::class, 'index']);
-            Route::post('/subjects', [SubjectController::class, 'store']);
-            Route::put('/subjects/{subject}', [SubjectController::class, 'update']);
-            Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy']);
-
+        Route::get('/dashboard', function () {
             return response()->json(['message' => 'Admin Dashboard']);
         });
+
+        Route::get('/classes', [SchoolClassController::class, 'index']);
+        Route::post('/classes', [SchoolClassController::class, 'store']);
+        Route::put('/classes/{class}', [SchoolClassController::class, 'update']);
+        Route::delete('/classes/{class}', [SchoolClassController::class, 'destroy']);
+
+        Route::post('/sections', [SectionController::class, 'store']);
+        Route::put('/sections/{section}', [SectionController::class, 'update']);
+        Route::delete('/sections/{section}', [SectionController::class, 'destroy']);
+
+        Route::get('/subjects', [SubjectController::class, 'index']);
+        Route::post('/subjects', [SubjectController::class, 'store']);
+        Route::put('/subjects/{subject}', [SubjectController::class, 'update']);
+        Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy']);
+
+        Route::get('/students', [StudentController::class, 'index']);
+        Route::post('/students', [StudentController::class, 'store']);
+        Route::put('/students/{student}', [StudentController::class, 'update']);
+        Route::patch('/students/{student}/toggle-status', [StudentController::class, 'toggleStatus']);
     });
 
     // ===== Staff =====

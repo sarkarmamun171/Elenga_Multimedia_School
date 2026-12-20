@@ -14,6 +14,7 @@ class SchoolInfoController extends Controller
         return response()->json([
             'school'  => SchoolSetting::current()->only(['name', 'address', 'phone', 'email']),
             'session' => AcademicSession::where('is_current', true)->first()?->only(['id', 'name']),
+            
         ]);
     }
 }
