@@ -79,9 +79,10 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
 
     // ===== Staff =====
     Route::middleware('role:staff')->prefix('staff')->group(function () {
-        Route::get('/dashboard', function () {
-            return response()->json(['message' => 'Staff Dashboard']);
-        });
+        // Route::get('/dashboard', function () {
+        //     return response()->json(['message' => 'Staff Dashboard']);
+        // });
+        Route::get('/dashboard', [\App\Http\Controllers\Api\Staff\DashboardController::class, 'index']);
     });
 
     // ===== Student =====
