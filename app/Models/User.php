@@ -28,9 +28,14 @@ class User extends Authenticatable
         'role',
         'is_active',
     ];
-     public function student(): HasOne
+         public function student(): HasOne
         {
             return $this->hasOne(Student::class);
+        }
+        
+        public function staffProfile(): HasOne
+        {
+            return $this->hasOne(StaffProfile::class);
         }
     /**
      * The attributes that should be hidden for serialization.

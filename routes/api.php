@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Admin\SchoolClassController;
 use App\Http\Controllers\Api\Admin\SectionController;
 use App\Http\Controllers\Api\Admin\SubjectController;
 use App\Http\Controllers\Api\Admin\StudentController;
+use App\Http\Controllers\Api\Admin\StaffController;
 
 
 // Public Routes
@@ -69,6 +70,11 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
         Route::post('/students', [StudentController::class, 'store']);
         Route::put('/students/{student}', [StudentController::class, 'update']);
         Route::patch('/students/{student}/toggle-status', [StudentController::class, 'toggleStatus']);
+
+        Route::get('/staff', [StaffController::class, 'index']);
+        Route::post('/staff', [StaffController::class, 'store']);
+        Route::put('/staff/{staff}', [StaffController::class, 'update']);
+        Route::patch('/staff/{staff}/toggle-status', [StaffController::class, 'toggleStatus']);
     });
 
     // ===== Staff =====
