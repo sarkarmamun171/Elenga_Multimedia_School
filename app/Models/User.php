@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -36,6 +37,10 @@ class User extends Authenticatable
         public function staffProfile(): HasOne
         {
             return $this->hasOne(StaffProfile::class);
+        }
+        public function attendances(): HasMany
+        {
+            return $this->hasMany(Attendance::class);
         }
     /**
      * The attributes that should be hidden for serialization.

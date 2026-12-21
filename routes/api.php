@@ -11,6 +11,8 @@ use App\Http\Controllers\Api\Admin\SectionController;
 use App\Http\Controllers\Api\Admin\SubjectController;
 use App\Http\Controllers\Api\Admin\StudentController;
 use App\Http\Controllers\Api\Admin\StaffController;
+use App\Http\Controllers\Api\AttendanceController;
+use App\Http\Controllers\Api\Student\AttendanceController as StudentAttendanceController;
 
 
 // Public Routes
@@ -75,6 +77,9 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
         Route::post('/staff', [StaffController::class, 'store']);
         Route::put('/staff/{staff}', [StaffController::class, 'update']);
         Route::patch('/staff/{staff}/toggle-status', [StaffController::class, 'toggleStatus']);
+
+        Route::get('/attendance', [AttendanceController::class, 'index']);
+        Route::post('/attendance', [AttendanceController::class, 'store']);
     });
 
     // ===== Staff =====
@@ -83,6 +88,10 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
         //     return response()->json(['message' => 'Staff Dashboard']);
         // });
         Route::get('/dashboard', [\App\Http\Controllers\Api\Staff\DashboardController::class, 'index']);
+
+        Route::get('/attendance', [AttendanceController::class, 'index']);
+        Route::post('/attendance', [AttendanceController::class, 'store']);
+        Route::get('/classes', [\App\Http\Controllers\Api\Admin\SchoolClassController::class, 'index']);
     });
 
     // ===== Student =====
@@ -90,5 +99,6 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
         Route::get('/dashboard', function () {
             return response()->json(['message' => 'Student Dashboard']);
         });
+        Route::get('/attendance', [StudentAttendanceController::class, 'index']);
     });
 });
