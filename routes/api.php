@@ -13,6 +13,10 @@ use App\Http\Controllers\Api\Admin\StudentController;
 use App\Http\Controllers\Api\Admin\StaffController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\Student\AttendanceController as StudentAttendanceController;
+use App\Http\Controllers\Api\Admin\ExamController;
+use App\Http\Controllers\Api\Admin\ResultController as AdminResultController;
+use App\Http\Controllers\Api\MarkController;
+use App\Http\Controllers\Api\Student\ResultController as StudentResultController;
 
 
 // Public Routes
@@ -80,6 +84,17 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
 
         Route::get('/attendance', [AttendanceController::class, 'index']);
         Route::post('/attendance', [AttendanceController::class, 'store']);
+
+        Route::get('/exams', [ExamController::class, 'index']);
+        Route::post('/exams', [ExamController::class, 'store']);
+        Route::put('/exams/{exam}', [ExamController::class, 'update']);
+        Route::delete('/exams/{exam}', [ExamController::class, 'destroy']);
+        Route::patch('/exams/{exam}/toggle-publish', [ExamController::class, 'togglePublish']);
+
+        Route::get('/marks', [MarkController::class, 'index']);
+        Route::post('/marks', [MarkController::class, 'store']);
+
+        Route::get('/results', [AdminResultController::class, 'index']);
     });
 
     // ===== Staff =====
@@ -92,6 +107,11 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
         Route::get('/attendance', [AttendanceController::class, 'index']);
         Route::post('/attendance', [AttendanceController::class, 'store']);
         Route::get('/classes', [\App\Http\Controllers\Api\Admin\SchoolClassController::class, 'index']);
+
+        Route::get('/exams', [ExamController::class, 'index']);
+        Route::get('/subjects', [\App\Http\Controllers\Api\Admin\SubjectController::class, 'index']);
+        Route::get('/marks', [MarkController::class, 'index']);
+        Route::post('/marks', [MarkController::class, 'store']);
     });
 
     // ===== Student =====
@@ -100,5 +120,6 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
             return response()->json(['message' => 'Student Dashboard']);
         });
         Route::get('/attendance', [StudentAttendanceController::class, 'index']);
+        Route::get('/results', [StudentResultController::class, 'index']);
     });
 });
