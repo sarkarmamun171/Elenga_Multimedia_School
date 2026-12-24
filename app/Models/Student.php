@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Invoice;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Student extends Model
 {
@@ -25,4 +27,10 @@ class Student extends Model
     public function schoolClass(): BelongsTo { return $this->belongsTo(SchoolClass::class); }
     public function section(): BelongsTo { return $this->belongsTo(Section::class); }
     public function session(): BelongsTo { return $this->belongsTo(AcademicSession::class, 'academic_session_id'); }
+
+    public function invoices(): HasMany
+        {
+            return $this->hasMany(Invoice::class);
+        }
 }
+

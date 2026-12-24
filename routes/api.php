@@ -17,6 +17,10 @@ use App\Http\Controllers\Api\Admin\ExamController;
 use App\Http\Controllers\Api\Admin\ResultController as AdminResultController;
 use App\Http\Controllers\Api\MarkController;
 use App\Http\Controllers\Api\Student\ResultController as StudentResultController;
+use App\Http\Controllers\Api\Admin\FeeStructureController;
+use App\Http\Controllers\Api\Admin\InvoiceGeneratorController;
+use App\Http\Controllers\Api\FeeController;
+use App\Http\Controllers\Api\Student\FeeController as StudentFeeController;
 
 
 // Public Routes
@@ -95,6 +99,17 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
         Route::post('/marks', [MarkController::class, 'store']);
 
         Route::get('/results', [AdminResultController::class, 'index']);
+
+        Route::get('/fee-structures', [FeeStructureController::class, 'index']);
+        Route::post('/fee-structures', [FeeStructureController::class, 'store']);
+        Route::put('/fee-structures/{feeStructure}', [FeeStructureController::class, 'update']);
+        Route::delete('/fee-structures/{feeStructure}', [FeeStructureController::class, 'destroy']);
+
+        Route::post('/invoices/generate', [InvoiceGeneratorController::class, 'generate']);
+
+        Route::get('/invoices', [FeeController::class, 'invoices']);
+        Route::post('/payments', [FeeController::class, 'pay']);
+        Route::get('/payments/{payment}/receipt', [FeeController::class, 'showReceipt']);
     });
 
     // ===== Staff =====
@@ -112,6 +127,10 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
         Route::get('/subjects', [\App\Http\Controllers\Api\Admin\SubjectController::class, 'index']);
         Route::get('/marks', [MarkController::class, 'index']);
         Route::post('/marks', [MarkController::class, 'store']);
+
+        Route::get('/invoices', [FeeController::class, 'invoices']);
+        Route::post('/payments', [FeeController::class, 'pay']);
+        Route::get('/payments/{payment}/receipt', [FeeController::class, 'showReceipt']);
     });
 
     // ===== Student =====
@@ -121,5 +140,6 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
         });
         Route::get('/attendance', [StudentAttendanceController::class, 'index']);
         Route::get('/results', [StudentResultController::class, 'index']);
+        Route::get('/fees', [StudentFeeController::class, 'index']);
     });
 });
