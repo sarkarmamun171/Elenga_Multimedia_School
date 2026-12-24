@@ -21,7 +21,10 @@ use App\Http\Controllers\Api\Admin\FeeStructureController;
 use App\Http\Controllers\Api\Admin\InvoiceGeneratorController;
 use App\Http\Controllers\Api\FeeController;
 use App\Http\Controllers\Api\Student\FeeController as StudentFeeController;
-
+use App\Http\Controllers\Api\Student\DashboardController as StudentDashboardController;
+use App\Http\Controllers\Api\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Api\Admin\NoticeController;
+use App\Http\Controllers\Api\NoticeFeedController;
 
 // Public Routes
 Route::post('/login', [AuthController::class, 'login']);
@@ -34,33 +37,32 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/school-info', [SchoolInfoController::class, 'show']);
 
     // ===== Super Admin =====
-Route::middleware('role:super_admin')->prefix('super-admin')->group(function () {
+    Route::middleware('role:super_admin')->prefix('super-admin')->group(function () {
 
-    // Dashboard + Activity Log
-    Route::get('/dashboard', [DashboardController::class, 'index']);
-    Route::get('/activity-logs', [DashboardController::class, 'logs']);
+        // Dashboard + Activity Log
+        Route::get('/dashboard', [DashboardController::class, 'index']);
+        Route::get('/activity-logs', [DashboardController::class, 'logs']);
 
-    // User Management
-    Route::get('/users', [UserController::class, 'index']);
-    Route::post('/users', [UserController::class, 'store']);
-    Route::put('/users/{user}', [UserController::class, 'update']);
-    Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus']);
+        // User Management
+        Route::get('/users', [UserController::class, 'index']);
+        Route::post('/users', [UserController::class, 'store']);
+        Route::put('/users/{user}', [UserController::class, 'update']);
+        Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus']);
 
-    // Settings ও Session
-    Route::get('/settings', [SettingController::class, 'show']);
-    Route::put('/settings', [SettingController::class, 'update']);
-    Route::get('/sessions', [SettingController::class, 'sessions']);
-    Route::post('/sessions', [SettingController::class, 'storeSession']);
-    Route::patch('/sessions/{session}/set-current', [SettingController::class, 'setCurrent']);
-});
+        // Settings ও Session
+        Route::get('/settings', [SettingController::class, 'show']);
+        Route::put('/settings', [SettingController::class, 'update']);
+        Route::get('/sessions', [SettingController::class, 'sessions']);
+        Route::post('/sessions', [SettingController::class, 'storeSession']);
+        Route::patch('/sessions/{session}/set-current', [SettingController::class, 'setCurrent']);
+    });
 
     // ===== Admin (Super Admin-ও পারবে) =====
     Route::middleware('role:admin,super_admin')->prefix('admin')->group(function () {
-       
-        // Route::get('/dashboard', function () {
-        //     return response()->json(['message' => 'Admin Dashboard']);
-        // });
-        Route::get('/dashboard', [\App\Http\Controllers\Api\Student\DashboardController::class, 'index']);
+
+        Route::get('/dashboard', function () {
+            return response()->json(['message' => 'Admin Dashboard']);
+        });
 
         Route::get('/classes', [SchoolClassController::class, 'index']);
         Route::post('/classes', [SchoolClassController::class, 'store']);
@@ -110,36 +112,41 @@ Route::middleware('role:super_admin')->prefix('super-admin')->group(function () 
         Route::get('/invoices', [FeeController::class, 'invoices']);
         Route::post('/payments', [FeeController::class, 'pay']);
         Route::get('/payments/{payment}/receipt', [FeeController::class, 'showReceipt']);
+
+        Route::get('/notices', [NoticeController::class, 'index']);
+        Route::post('/notices', [NoticeController::class, 'store']);
+        Route::put('/notices/{notice}', [NoticeController::class, 'update']);
+        Route::patch('/notices/{notice}/pin', [NoticeController::class, 'togglePin']);
+        Route::delete('/notices/{notice}', [NoticeController::class, 'destroy']);
     });
 
     // ===== Staff =====
     Route::middleware('role:staff')->prefix('staff')->group(function () {
-        // Route::get('/dashboard', function () {
-        //     return response()->json(['message' => 'Staff Dashboard']);
-        // });
-        Route::get('/dashboard', [\App\Http\Controllers\Api\Staff\DashboardController::class, 'index']);
+        Route::get('/dashboard', [StaffDashboardController::class, 'index']);
 
         Route::get('/attendance', [AttendanceController::class, 'index']);
         Route::post('/attendance', [AttendanceController::class, 'store']);
-        Route::get('/classes', [\App\Http\Controllers\Api\Admin\SchoolClassController::class, 'index']);
+        Route::get('/classes', [SchoolClassController::class, 'index']);
 
         Route::get('/exams', [ExamController::class, 'index']);
-        Route::get('/subjects', [\App\Http\Controllers\Api\Admin\SubjectController::class, 'index']);
+        Route::get('/subjects', [SubjectController::class, 'index']);
         Route::get('/marks', [MarkController::class, 'index']);
         Route::post('/marks', [MarkController::class, 'store']);
 
         Route::get('/invoices', [FeeController::class, 'invoices']);
         Route::post('/payments', [FeeController::class, 'pay']);
         Route::get('/payments/{payment}/receipt', [FeeController::class, 'showReceipt']);
+
+        Route::get('/notices', [NoticeFeedController::class, 'index']);
     });
 
     // ===== Student =====
     Route::middleware('role:student')->prefix('student')->group(function () {
-        Route::get('/dashboard', function () {
-            return response()->json(['message' => 'Student Dashboard']);
-        });
+        Route::get('/dashboard', [StudentDashboardController::class, 'index']);
+
         Route::get('/attendance', [StudentAttendanceController::class, 'index']);
         Route::get('/results', [StudentResultController::class, 'index']);
         Route::get('/fees', [StudentFeeController::class, 'index']);
+        Route::get('/notices', [NoticeFeedController::class, 'index']);
     });
 });

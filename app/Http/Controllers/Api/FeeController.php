@@ -11,7 +11,6 @@ use App\Models\Payment;
 use App\Models\SchoolSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Auth\Middleware\Authenticate;
 
 class FeeController extends Controller
 {
