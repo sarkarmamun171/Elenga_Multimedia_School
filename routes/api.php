@@ -27,13 +27,14 @@ use App\Http\Controllers\Api\Admin\NoticeController;
 use App\Http\Controllers\Api\NoticeFeedController;
 
 // Public Routes
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
 // Authenticated Routes
 Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/user', [AuthController::class, 'profile']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/change-password', [AuthController::class, 'changePassword']);
     Route::get('/school-info', [SchoolInfoController::class, 'show']);
 
     // ===== Super Admin =====
