@@ -20,6 +20,7 @@ class NoticeRequest extends FormRequest
             'school_class_id' => ['required_if:audience,class', 'nullable', 'exists:school_classes,id'],
             'is_pinned'       => ['boolean'],
             'expires_on'      => ['nullable', 'date', 'after_or_equal:today'],
+            'show_on_website' => ['boolean'],
         ];
     }
 
@@ -38,10 +39,10 @@ class NoticeRequest extends FormRequest
     }
 
     // audience class না হলে class_id ফেলে দিই, যাতে ভুল তথ্য না থাকে
-    protected function passedValidation(): void
-    {
-        if ($this->audience !== 'class') {
-            $this->merge(['school_class_id' => null]);
-        }
-    }
+    // protected function passedValidation(): void
+    // {
+    //     if ($this->audience !== 'class') {
+    //         $this->merge(['school_class_id' => null]);
+    //     }
+    // }
 }

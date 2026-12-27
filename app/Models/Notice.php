@@ -15,6 +15,7 @@ class Notice extends Model
     protected $casts = [
         'is_pinned'  => 'boolean',
         'expires_on' => 'date',
+        'show_on_website' => 'boolean',
     ];
 
     public function schoolClass()

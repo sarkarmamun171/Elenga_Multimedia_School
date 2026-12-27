@@ -25,9 +25,17 @@ use App\Http\Controllers\Api\Student\DashboardController as StudentDashboardCont
 use App\Http\Controllers\Api\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Api\Admin\NoticeController;
 use App\Http\Controllers\Api\NoticeFeedController;
+use App\Http\Controllers\Api\PublicController;
 
 // Public Routes
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+// Public: লগইন ছাড়া, মিনিটে সর্বোচ্চ ৬০ বার
+Route::prefix('public')->middleware('throttle:60,1')->group(function () {
+    Route::get('/school', [PublicController::class, 'school']);
+    Route::get('/teachers', [PublicController::class, 'teachers']);
+    Route::get('/notices', [PublicController::class, 'notices']);
+});
 
 // Authenticated Routes
 Route::middleware('auth:sanctum')->group(function () {

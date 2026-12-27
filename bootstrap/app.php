@@ -3,7 +3,6 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use App\Http\Middleware\CheckRole;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,22 +10,16 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        )
-    ->withMiddleware(function (Middleware $middleware): void {
-           $middleware->alias([
-        'role' => CheckRole::class,
-    ]);
+    )
+    ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias([
+            'role' => \App\Http\Middleware\CheckRole::class,
+        ]);
+        // এখানে আগে redirectGuestsTo(...) থাকলে সেটা মুছে দিন
     })
-    ->withMiddleware(function (Middleware $middleware): void {
-
-    $middleware->alias([
-        'role' => CheckRole::class,
-    ]);
-
-    // API request-এ কখনো redirect নয়, সবসময় JSON 401
-    $middleware->redirectGuestsTo(fn () => null);
-
-})
-    ->withExceptions(function (Exceptions $exceptions): void {
-        //
+    ->withExceptions(function (Exceptions $exceptions) {
+        // /api/... এ সবসময় JSON উত্তর, লগইন পাতায় পাঠানোর চেষ্টা নয়
+        $exceptions->shouldRenderJsonWhen(function ($request, $e) {
+            return $request->is('api/*') || $request->expectsJson();
+        });
     })->create();
