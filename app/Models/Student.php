@@ -12,7 +12,7 @@ class Student extends Model
     protected $fillable = [
         'user_id', 'school_class_id', 'section_id', 'academic_session_id',
         'roll', 'guardian_name', 'guardian_phone',
-        'date_of_birth', 'gender', 'address', 'admission_date',
+        'date_of_birth', 'gender', 'address', 'admission_date','student_code',
     ];
 
     protected function casts(): array

@@ -26,6 +26,9 @@ use App\Http\Controllers\Api\Staff\DashboardController as StaffDashboardControll
 use App\Http\Controllers\Api\Admin\NoticeController;
 use App\Http\Controllers\Api\NoticeFeedController;
 use App\Http\Controllers\Api\PublicController;
+use App\Http\Controllers\Api\AdmissionPublicController;
+use App\Http\Controllers\Api\Admin\AdmissionController;
+use App\Http\Controllers\Api\Admin\SmsLogController;
 
 // Public Routes
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -35,6 +38,10 @@ Route::prefix('public')->middleware('throttle:60,1')->group(function () {
     Route::get('/school', [PublicController::class, 'school']);
     Route::get('/teachers', [PublicController::class, 'teachers']);
     Route::get('/notices', [PublicController::class, 'notices']);
+
+    Route::get('/admission/classes', [AdmissionPublicController::class, 'classes']);
+    Route::post('/admission/apply', [AdmissionPublicController::class, 'apply'])->middleware('throttle:5,60');
+    Route::post('/admission/status', [AdmissionPublicController::class, 'status'])->middleware('throttle:20,1');
 });
 
 // Authenticated Routes
@@ -127,7 +134,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/notices/{notice}', [NoticeController::class, 'update']);
         Route::patch('/notices/{notice}/pin', [NoticeController::class, 'togglePin']);
         Route::delete('/notices/{notice}', [NoticeController::class, 'destroy']);
-    });
+
+        Route::get('/admissions', [AdmissionController::class, 'index']);
+        Route::post('/admissions/{application}/approve', [AdmissionController::class, 'approve']);
+        Route::post('/admissions/{application}/reject', [AdmissionController::class, 'reject']);
+        Route::get('/sms-logs', [SmsLogController::class, 'index']);
+            });
 
     // ===== Staff =====
     Route::middleware('role:staff')->prefix('staff')->group(function () {

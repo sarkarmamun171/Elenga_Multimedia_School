@@ -7,7 +7,7 @@ use App\Http\Requests\StudentRequest;
 use App\Models\AcademicSession;
 use App\Models\ActivityLog;
 use App\Models\Student;
-use App\Models\User;
+use App\Services\StudentEnrollment;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,12 +15,12 @@ use Illuminate\Support\Facades\Hash;
 
 class StudentController extends Controller
 {
-    // একজন Student-কে JSON-এ কীভাবে দেখাবে (এক জায়গায়, তিন জায়গায় ব্যবহার)
     private function format(Student $s): array
     {
         return [
             'id'              => $s->id,
             'user_id'         => $s->user_id,
+            'student_code'    => $s->student_code,
             'name'            => $s->user->name,
             'email'           => $s->user->email,
             'is_active'       => $s->user->is_active,
@@ -51,6 +51,7 @@ class StudentController extends Controller
                 $s = $request->search;
                 $q->where(function ($w) use ($s) {
                     $w->where('roll', $s)
+                      ->orWhere('student_code', 'like', "%{$s}%")
                       ->orWhere('guardian_phone', 'like', "%{$s}%")
                       ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$s}%")
                                                          ->orWhere('email', 'like', "%{$s}%"));
@@ -81,33 +82,8 @@ class StudentController extends Controller
             ], 422);
         }
 
-        $data = $request->validated();
-
         try {
-            // দুটো টেবিলে একসাথে: হয় দুটোই হবে, নয় কোনোটাই না
-            $student = DB::transaction(function () use ($data, $session) {
-                $user = User::create([
-                    'name'      => $data['name'],
-                    'email'     => $data['email'],
-                    'password'  => Hash::make($data['password']),
-                    'role'      => 'student',
-                    'is_active' => true,
-                ]);
-
-                return Student::create([
-                    'user_id'             => $user->id,
-                    'school_class_id'     => $data['school_class_id'],
-                    'section_id'          => $data['section_id'],
-                    'academic_session_id' => $session->id,
-                    'roll'                => $data['roll'],
-                    'guardian_name'       => $data['guardian_name'],
-                    'guardian_phone'      => $data['guardian_phone'],
-                    'date_of_birth'       => $data['date_of_birth'] ?? null,
-                    'gender'              => $data['gender'] ?? null,
-                    'address'             => $data['address'] ?? null,
-                    'admission_date'      => $data['admission_date'],
-                ]);
-            });
+            [$student] = StudentEnrollment::enroll($request->validated(), $session);
         } catch (QueryException $e) {
             // unique_roll_per_section ভাঙলে
             if ($e->getCode() === '23000') {
@@ -123,7 +99,7 @@ class StudentController extends Controller
         ActivityLog::record('student.admitted', "নতুন ভর্তি: {$student->user->name} ({$student->schoolClass->name})", '🎓');
 
         return response()->json([
-            'message' => 'Student ভর্তি সম্পন্ন হয়েছে।',
+            'message' => "Student ভর্তি সম্পন্ন হয়েছে। Student ID: {$student->student_code}",
             'student' => $this->format($student),
         ], 201);
     }
@@ -139,6 +115,8 @@ class StudentController extends Controller
                 $student->user->email = $data['email'];
                 if (!empty($data['password'])) {
                     $student->user->password = Hash::make($data['password']);
+                    // Admin পাসওয়ার্ড দিলে Student-কে আবার নিজের পাসওয়ার্ড বানাতে হবে
+                    $student->user->must_change_password = true;
                 }
                 $student->user->save();
 
