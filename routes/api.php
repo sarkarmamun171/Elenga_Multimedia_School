@@ -29,6 +29,10 @@ use App\Http\Controllers\Api\PublicController;
 use App\Http\Controllers\Api\AdmissionPublicController;
 use App\Http\Controllers\Api\Admin\AdmissionController;
 use App\Http\Controllers\Api\Admin\SmsLogController;
+use App\Http\Controllers\Api\Admin\RoutineController as AdminRoutineController;
+use App\Http\Controllers\Api\Admin\RoutinePeriodController;
+use App\Http\Controllers\Api\Staff\RoutineController as StaffRoutineController;
+use App\Http\Controllers\Api\Student\RoutineController as StudentRoutineController;
 
 // Public Routes
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -139,7 +143,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/admissions/{application}/approve', [AdmissionController::class, 'approve']);
         Route::post('/admissions/{application}/reject', [AdmissionController::class, 'reject']);
         Route::get('/sms-logs', [SmsLogController::class, 'index']);
-            });
+
+        Route::get('/routine-periods', [RoutinePeriodController::class, 'index']);
+        Route::post('/routine-periods', [RoutinePeriodController::class, 'store']);
+        Route::put('/routine-periods/{period}', [RoutinePeriodController::class, 'update']);
+        Route::delete('/routine-periods/{period}', [RoutinePeriodController::class, 'destroy']);
+
+        Route::get('/routine/teachers', [AdminRoutineController::class, 'teachers']);
+        Route::get('/routine', [AdminRoutineController::class, 'index']);
+        Route::post('/routine', [AdminRoutineController::class, 'store']);
+        Route::delete('/routine/{entry}', [AdminRoutineController::class, 'destroy']);
+     });
 
     // ===== Staff =====
     Route::middleware('role:staff')->prefix('staff')->group(function () {
@@ -159,6 +173,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/payments/{payment}/receipt', [FeeController::class, 'showReceipt']);
 
         Route::get('/notices', [NoticeFeedController::class, 'index']);
+
+        Route::get('/routine', [StaffRoutineController::class, 'index']);
     });
 
     // ===== Student =====
@@ -169,5 +185,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/results', [StudentResultController::class, 'index']);
         Route::get('/fees', [StudentFeeController::class, 'index']);
         Route::get('/notices', [NoticeFeedController::class, 'index']);
+
+        Route::get('/routine', [StudentRoutineController::class, 'index']);
     });
 });

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Models\RoutineEntry;
+use App\Services\RoutineService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -18,6 +20,10 @@ class DashboardController extends Controller
                 'designation' => $p->designation,
                 'type'        => $p->type,
             ] : null,
+            'routine' => RoutineService::todayPayload(
+                RoutineEntry::where('teacher_id', $request->user()->id),
+                withSection: true
+            ),
         ]);
     }
 }
