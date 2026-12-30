@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\Admin\RoutineController as AdminRoutineController;
 use App\Http\Controllers\Api\Admin\RoutinePeriodController;
 use App\Http\Controllers\Api\Staff\RoutineController as StaffRoutineController;
 use App\Http\Controllers\Api\Student\RoutineController as StudentRoutineController;
+use App\Http\Controllers\Api\ResultPublicController;
 
 // Public Routes
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -46,6 +47,9 @@ Route::prefix('public')->middleware('throttle:60,1')->group(function () {
     Route::get('/admission/classes', [AdmissionPublicController::class, 'classes']);
     Route::post('/admission/apply', [AdmissionPublicController::class, 'apply'])->middleware('throttle:5,60');
     Route::post('/admission/status', [AdmissionPublicController::class, 'status'])->middleware('throttle:20,1');
+
+    Route::get('/results/options', [ResultPublicController::class, 'options']);
+    Route::post('/results/check', [ResultPublicController::class, 'check'])->middleware('throttle:10,1');
 });
 
 // Authenticated Routes

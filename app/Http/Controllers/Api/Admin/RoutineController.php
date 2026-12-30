@@ -26,19 +26,23 @@ class RoutineController extends Controller
         $section = Section::findOrFail($request->section_id);
         $class   = SchoolClass::find($section->school_class_id);
 
-        $payload = RoutineService::weekPayload(
+              $payload = RoutineService::weekPayload(
             RoutineEntry::where('section_id', $section->id)
         );
 
         return response()->json([
-            'section' => ['id' => $section->id, 'name' => $section->name, 'class' => $class?->name],
+            'section'  => ['id' => $section->id, 'name' => $section->name, 'class' => $class?->name],
+            // এই Class-এর বিষয়গুলো: রুটিনের ফর্মের তালিকার জন্য
+            'subjects' => Subject::where('school_class_id', $section->school_class_id)
+                ->orderBy('name')->get(['id', 'name']),
         ] + $payload);
     }
 
     // GET /api/admin/routine/teachers — রুটিনের ফর্মের শিক্ষক বাছাই
     public function teachers()
     {
-        $teachers = StaffProfile::with('user:id,name,is_active')
+            $teachers = StaffProfile::with('user:id,name,is_active')
+            ->where('type', 'teacher')   // ← এই লাইনটি নতুন
             ->whereHas('user', fn ($u) => $u->where('is_active', true))
             ->get()
             ->map(fn ($p) => [
