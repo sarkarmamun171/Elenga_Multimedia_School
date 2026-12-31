@@ -36,7 +36,8 @@ class FeeController extends Controller
                     'due'      => $due,
                     'due_date' => $i->due_date->format('Y-m-d'),
                     'overdue'  => $due > 0 && $i->due_date->lt(today()),
-                    'payments' => $i->payments->map(fn ($p) => [
+                   'payments' => $i->payments->map(fn ($p) => [
+                        'id'         => $p->id,          // ← নতুন
                         'receipt_no' => $p->receipt_no,
                         'amount'     => (float) $p->amount,
                         'paid_on'    => $p->paid_on->format('Y-m-d'),
